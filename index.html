@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telling China's story well</title>
+  <style>
+    :root {
+      --bg1:#f4f7ff; --bg2:#eef4ff; --card:rgba(255,255,255,.92); --line:#dce4ff;
+      --primary:#3559c7; --primary2:#6f63ff; --text:#1f2a44; --muted:#5b6a8f;
+      --shadow:0 14px 36px rgba(53,89,199,.14); --radius:22px;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left,#fff 0,transparent 28%),
+        radial-gradient(circle at bottom right,#dfe8ff 0,transparent 28%),
+        linear-gradient(135deg,var(--bg1),var(--bg2));
+      line-height:1.65;
+    }
+    .app { width:min(1200px,94vw); margin:18px auto 28px; display:grid; gap:16px; }
+    .panel {
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.8);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      backdrop-filter:blur(8px);
+    }
+    .hero { padding:26px 30px; position:relative; overflow:hidden; }
+    .hero:after {
+      content:""; position:absolute; right:-36px; top:-44px; width:180px; height:180px;
+      background:radial-gradient(circle,rgba(111,99,255,.18),transparent 72%);
+    }
+    h1 { margin:0 0 8px; font-size:clamp(2rem,3.8vw,3rem); line-height:1.12; color:#2947a5; }
+    .subtitle { color:var(--muted); font-size:1.02rem; max-width:80ch; margin-bottom:14px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:10px; }
+    .badge {
+      padding:8px 14px; border-radius:999px; font-weight:800; font-size:.93rem;
+      background:rgba(92,124,255,.1); border:1px solid rgba(92,124,255,.18); color:#28439f;
+    }
+    .controls { padding:20px 24px 22px; }
+    .controls h2, .content h2 { margin:0 0 12px; font-size:1.35rem; color:#2e4dae; }
+    .control-grid {
+      display:grid; grid-template-columns:1.15fr .9fr .9fr auto auto; gap:12px; align-items:end;
+    }
+    label { display:grid; gap:6px; color:#35509c; font-weight:800; font-size:.94rem; }
+    select, input[type="range"] {
+      width:100%; border:1px solid var(--line); background:#fff; border-radius:14px; padding:12px 14px;
+      font-size:1rem; color:var(--text);
+    }
+    .button {
+      border:none; cursor:pointer; border-radius:14px; padding:12px 16px; font-size:1rem; font-weight:800;
+      color:#fff; background:linear-gradient(135deg,#4563d8,#7c67ff);
+      box-shadow:0 10px 20px rgba(69,99,216,.18);
+      white-space:nowrap;
+    }
+    .button.secondary {
+      background:#fff; color:#35509c; border:1px solid var(--line); box-shadow:none;
+    }
+    .small-note { margin-top:12px; font-size:.93rem; color:var(--muted); }
+    .content { padding:20px 24px 24px; }
+    .line-list { display:grid; gap:12px; }
+    .line-card {
+      display:grid; grid-template-columns:60px 1fr auto; gap:14px; align-items:center;
+      background:linear-gradient(180deg,#fff,#f7faff); border:1px solid #e1e8ff; border-radius:18px; padding:14px 16px;
+      transition:.18s ease;
+    }
+    .line-card:hover { transform:translateY(-1px); }
+    .line-num {
+      width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+      background:#edf2ff; border:1px solid #dbe4ff; color:#4560a8; font-weight:900;
+    }
+    .line-text { font-size:1.06rem; color:#23345a; }
+    .speak-btn {
+      border:none; cursor:pointer; border-radius:12px; padding:10px 14px; font-size:.95rem; font-weight:800;
+      color:#fff; background:linear-gradient(135deg,#4563d8,#7c67ff);
+    }
+    .active-reading { outline:3px solid rgba(69,99,216,.18); background:linear-gradient(180deg,#fff,#eef4ff); }
+    .footer { text-align:center; color:#6174a4; font-size:.95rem; padding:8px 0 2px; }
+    @media (max-width:980px) {
+      .control-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:700px) {
+      .control-grid { grid-template-columns:1fr; }
+      .line-card { grid-template-columns:1fr; }
+      .line-actions { justify-self:start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel hero">
+      <h1>Telling China's story well</h1>
+      
+      <div class="badge-row">
+        <div class="badge">Read-Aloud HTML</div>
+        <div class="badge">Line-by-Line Practice</div>
+        <div class="badge">Voice Select</div>
+        <div class="badge">Speed Control</div>
+      </div>
+    </section>
+
+    <section class="panel controls">
+      <h2>朗读设置</h2>
+      <div class="control-grid">
+        <label>语音选择
+          <select id="voiceSelect"></select>
+        </label>
+        <label>语速
+          <input id="rateRange" type="range" min="0.7" max="1.2" step="0.05" value="0.95" />
+        </label>
+        <label>音调
+          <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1.0" />
+        </label>
+        <button class="button" onclick="speakAll()">🔊 整篇朗读</button>
+        <button class="button secondary" onclick="stopSpeaking()">■ 停止</button>
+      </div>
+      <div class="small-note">首次使用时，先点击任意朗读按钮激活浏览器语音功能。建议用 Chrome 或 Edge 打开。</div>
+    </section>
+
+    <section class="panel content">
+      <h2>英文内容（逐句可发音）</h2>
+      <div class="line-list">
+        
+      <div class="line-card" data-text='Many people think of Xinjiang as a place of deserts, strong wind, and long distances.'>
+        <div class="line-num">01</div>
+        <div class="line-text">Many people think of Xinjiang as a place of deserts, strong wind, and long distances.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('Many people think of Xinjiang as a place of deserts, strong wind, and long distances.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='But Xinjiang is more than that.'>
+        <div class="line-num">02</div>
+        <div class="line-text">But Xinjiang is more than that.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('But Xinjiang is more than that.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It is also a land of farms, fruit, cotton, and hope.'>
+        <div class="line-num">03</div>
+        <div class="line-text">It is also a land of farms, fruit, cotton, and hope.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It is also a land of farms, fruit, cotton, and hope.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='In these videos, we can see a very different Xinjiang.'>
+        <div class="line-num">04</div>
+        <div class="line-text">In these videos, we can see a very different Xinjiang.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('In these videos, we can see a very different Xinjiang.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can see wide cotton fields under the sun.'>
+        <div class="line-num">05</div>
+        <div class="line-text">We can see wide cotton fields under the sun.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can see wide cotton fields under the sun.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can see grapes hanging on the vines.'>
+        <div class="line-num">06</div>
+        <div class="line-text">We can see grapes hanging on the vines.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can see grapes hanging on the vines.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can see fruit trees full of apples, pears, or dates.'>
+        <div class="line-num">07</div>
+        <div class="line-text">We can see fruit trees full of apples, pears, or dates.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can see fruit trees full of apples, pears, or dates.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can also see vegetables growing in greenhouses.'>
+        <div class="line-num">08</div>
+        <div class="line-text">We can also see vegetables growing in greenhouses.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can also see vegetables growing in greenhouses.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='And we can see machines working in the fields.'>
+        <div class="line-num">09</div>
+        <div class="line-text">And we can see machines working in the fields.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('And we can see machines working in the fields.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='These pictures show us something important.'>
+        <div class="line-num">10</div>
+        <div class="line-text">These pictures show us something important.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('These pictures show us something important.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='Even in a place with dry weather and hard natural conditions, life can grow well.'>
+        <div class="line-num">11</div>
+        <div class="line-text">Even in a place with dry weather and hard natural conditions, life can grow well.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('Even in a place with dry weather and hard natural conditions, life can grow well.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='With hard work, good farming methods, and modern technology, the land becomes full of life.'>
+        <div class="line-num">12</div>
+        <div class="line-text">With hard work, good farming methods, and modern technology, the land becomes full of life.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('With hard work, good farming methods, and modern technology, the land becomes full of life.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='Now it is 2026.'>
+        <div class="line-num">13</div>
+        <div class="line-text">Now it is 2026.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('Now it is 2026.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='China is starting a new five-year plan.'>
+        <div class="line-num">14</div>
+        <div class="line-text">China is starting a new five-year plan.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('China is starting a new five-year plan.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This is also a good time to look back at the past five years.'>
+        <div class="line-num">15</div>
+        <div class="line-text">This is also a good time to look back at the past five years.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This is also a good time to look back at the past five years.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='During these years, many changes have happened in China.'>
+        <div class="line-num">16</div>
+        <div class="line-text">During these years, many changes have happened in China.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('During these years, many changes have happened in China.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='And Xinjiang\&#x27;s farming areas are a good example of these changes.'>
+        <div class="line-num">17</div>
+        <div class="line-text">And Xinjiang&#x27;s farming areas are a good example of these changes.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('And Xinjiang\'s farming areas are a good example of these changes.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='In the past, many people only knew Xinjiang for its deserts and empty land.'>
+        <div class="line-num">18</div>
+        <div class="line-text">In the past, many people only knew Xinjiang for its deserts and empty land.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('In the past, many people only knew Xinjiang for its deserts and empty land.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='But today, we can see more green fields, more modern farms, and more rich harvests.'>
+        <div class="line-num">19</div>
+        <div class="line-text">But today, we can see more green fields, more modern farms, and more rich harvests.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('But today, we can see more green fields, more modern farms, and more rich harvests.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This change did not happen in one day.'>
+        <div class="line-num">20</div>
+        <div class="line-text">This change did not happen in one day.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This change did not happen in one day.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It came from years of hard work.'>
+        <div class="line-num">21</div>
+        <div class="line-text">It came from years of hard work.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It came from years of hard work.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It came from better tools, better water systems, and better ways of farming.'>
+        <div class="line-num">22</div>
+        <div class="line-text">It came from better tools, better water systems, and better ways of farming.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It came from better tools, better water systems, and better ways of farming.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='In these videos, we can see cotton growing well in the fields.'>
+        <div class="line-num">23</div>
+        <div class="line-text">In these videos, we can see cotton growing well in the fields.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('In these videos, we can see cotton growing well in the fields.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can see farmers picking fruit in the orchards.'>
+        <div class="line-num">24</div>
+        <div class="line-text">We can see farmers picking fruit in the orchards.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can see farmers picking fruit in the orchards.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can see grapes, vegetables, and other crops growing in an orderly way.'>
+        <div class="line-num">25</div>
+        <div class="line-text">We can see grapes, vegetables, and other crops growing in an orderly way.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can see grapes, vegetables, and other crops growing in an orderly way.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can also see irrigation systems bringing water to the land.'>
+        <div class="line-num">26</div>
+        <div class="line-text">We can also see irrigation systems bringing water to the land.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can also see irrigation systems bringing water to the land.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This is very important, because water means life in dry areas.'>
+        <div class="line-num">27</div>
+        <div class="line-text">This is very important, because water means life in dry areas.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This is very important, because water means life in dry areas.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='With the help of modern irrigation, more land can be used well, and more crops can grow better.'>
+        <div class="line-num">28</div>
+        <div class="line-text">With the help of modern irrigation, more land can be used well, and more crops can grow better.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('With the help of modern irrigation, more land can be used well, and more crops can grow better.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We can also see farm machines working in the fields.'>
+        <div class="line-num">29</div>
+        <div class="line-text">We can also see farm machines working in the fields.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We can also see farm machines working in the fields.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='These machines help farmers save time and energy.'>
+        <div class="line-num">30</div>
+        <div class="line-text">These machines help farmers save time and energy.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('These machines help farmers save time and energy.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='They also help make farming faster and more efficient.'>
+        <div class="line-num">31</div>
+        <div class="line-text">They also help make farming faster and more efficient.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('They also help make farming faster and more efficient.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This shows that agriculture in Xinjiang is not only traditional.'>
+        <div class="line-num">32</div>
+        <div class="line-text">This shows that agriculture in Xinjiang is not only traditional.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This shows that agriculture in Xinjiang is not only traditional.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It is also becoming more modern and smarter.'>
+        <div class="line-num">33</div>
+        <div class="line-text">It is also becoming more modern and smarter.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It is also becoming more modern and smarter.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='But behind every field and every harvest, there are people.'>
+        <div class="line-num">34</div>
+        <div class="line-text">But behind every field and every harvest, there are people.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('But behind every field and every harvest, there are people.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='There are farmers who work on the land in every season.'>
+        <div class="line-num">35</div>
+        <div class="line-text">There are farmers who work on the land in every season.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('There are farmers who work on the land in every season.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='There are workers who plant, water, care for, and pick the crops.'>
+        <div class="line-num">36</div>
+        <div class="line-text">There are workers who plant, water, care for, and pick the crops.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('There are workers who plant, water, care for, and pick the crops.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='There are also many ordinary people who do their jobs quietly every day.'>
+        <div class="line-num">37</div>
+        <div class="line-text">There are also many ordinary people who do their jobs quietly every day.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('There are also many ordinary people who do their jobs quietly every day.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='They may not be famous, but their work is very important.'>
+        <div class="line-num">38</div>
+        <div class="line-text">They may not be famous, but their work is very important.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('They may not be famous, but their work is very important.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='Because of them, the land keeps giving food, fruit, and hope.'>
+        <div class="line-num">39</div>
+        <div class="line-text">Because of them, the land keeps giving food, fruit, and hope.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('Because of them, the land keeps giving food, fruit, and hope.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This is why these videos are meaningful.'>
+        <div class="line-num">40</div>
+        <div class="line-text">This is why these videos are meaningful.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This is why these videos are meaningful.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='They are not only about beautiful views.'>
+        <div class="line-num">41</div>
+        <div class="line-text">They are not only about beautiful views.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('They are not only about beautiful views.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='They are also about real life.'>
+        <div class="line-num">42</div>
+        <div class="line-text">They are also about real life.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('They are also about real life.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='They show how people work with the land.'>
+        <div class="line-num">43</div>
+        <div class="line-text">They show how people work with the land.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('They show how people work with the land.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='They show how technology helps farming.'>
+        <div class="line-num">44</div>
+        <div class="line-text">They show how technology helps farming.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('They show how technology helps farming.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='And they show how a place can change over time.'>
+        <div class="line-num">45</div>
+        <div class="line-text">And they show how a place can change over time.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('And they show how a place can change over time.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='As young students, we should not only say, \&#x27;China is changing fast.\&#x27;'>
+        <div class="line-num">46</div>
+        <div class="line-text">As young students, we should not only say, &#x27;China is changing fast.&#x27;</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('As young students, we should not only say, \'China is changing fast.\'', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We should also try to understand how this change happens.'>
+        <div class="line-num">47</div>
+        <div class="line-text">We should also try to understand how this change happens.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We should also try to understand how this change happens.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='When we see cotton fields, orchards, greenhouses, and machines in the videos, we are not only seeing agriculture.'>
+        <div class="line-num">48</div>
+        <div class="line-text">When we see cotton fields, orchards, greenhouses, and machines in the videos, we are not only seeing agriculture.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('When we see cotton fields, orchards, greenhouses, and machines in the videos, we are not only seeing agriculture.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We are seeing rural development.'>
+        <div class="line-num">49</div>
+        <div class="line-text">We are seeing rural development.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We are seeing rural development.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We are seeing modern farming.'>
+        <div class="line-num">50</div>
+        <div class="line-text">We are seeing modern farming.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We are seeing modern farming.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We are seeing the results of hard work.'>
+        <div class="line-num">51</div>
+        <div class="line-text">We are seeing the results of hard work.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We are seeing the results of hard work.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='We are also seeing the power of hope.'>
+        <div class="line-num">52</div>
+        <div class="line-text">We are also seeing the power of hope.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('We are also seeing the power of hope.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='For us, telling China\&#x27;s story is not just about speaking English.'>
+        <div class="line-num">53</div>
+        <div class="line-text">For us, telling China&#x27;s story is not just about speaking English.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('For us, telling China\'s story is not just about speaking English.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It is about telling true stories in a clear and simple way.'>
+        <div class="line-num">54</div>
+        <div class="line-text">It is about telling true stories in a clear and simple way.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It is about telling true stories in a clear and simple way.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It is about helping more people understand China better.'>
+        <div class="line-num">55</div>
+        <div class="line-text">It is about helping more people understand China better.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It is about helping more people understand China better.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='Through these videos, we want to show a real China -'>
+        <div class="line-num">56</div>
+        <div class="line-text">Through these videos, we want to show a real China -</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('Through these videos, we want to show a real China -', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='a China that works hard,'>
+        <div class="line-num">57</div>
+        <div class="line-text">a China that works hard,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('a China that works hard,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='a China that keeps growing,'>
+        <div class="line-num">58</div>
+        <div class="line-text">a China that keeps growing,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('a China that keeps growing,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='and a China that builds a better future step by step.'>
+        <div class="line-num">59</div>
+        <div class="line-text">and a China that builds a better future step by step.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('and a China that builds a better future step by step.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='From desert edges to green farmland,'>
+        <div class="line-num">60</div>
+        <div class="line-text">From desert edges to green farmland,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('From desert edges to green farmland,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='from planting to harvest,'>
+        <div class="line-num">61</div>
+        <div class="line-text">from planting to harvest,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('from planting to harvest,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='from the past five years to the next five years,'>
+        <div class="line-num">62</div>
+        <div class="line-text">from the past five years to the next five years,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('from the past five years to the next five years,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='Xinjiang shows us a story of change and growth.'>
+        <div class="line-num">63</div>
+        <div class="line-text">Xinjiang shows us a story of change and growth.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('Xinjiang shows us a story of change and growth.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This is not only a story about farming.'>
+        <div class="line-num">64</div>
+        <div class="line-text">This is not only a story about farming.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This is not only a story about farming.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='It is also a story about people, effort, and the future.'>
+        <div class="line-num">65</div>
+        <div class="line-text">It is also a story about people, effort, and the future.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('It is also a story about people, effort, and the future.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='This is the China story I want to tell.'>
+        <div class="line-num">66</div>
+        <div class="line-text">This is the China story I want to tell.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('This is the China story I want to tell.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='And this is our five-year promise:'>
+        <div class="line-num">67</div>
+        <div class="line-text">And this is our five-year promise:</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('And this is our five-year promise:', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='to see change,'>
+        <div class="line-num">68</div>
+        <div class="line-text">to see change,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('to see change,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='to understand change,'>
+        <div class="line-num">69</div>
+        <div class="line-text">to understand change,</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('to understand change,', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      <div class="line-card" data-text='and to share China\&#x27;s story with the world in our own voice.'>
+        <div class="line-num">70</div>
+        <div class="line-text">and to share China&#x27;s story with the world in our own voice.</div>
+        <div class="line-actions">
+          <button class="speak-btn" onclick="event.stopPropagation(); speakText('and to share China\'s story with the world in our own voice.', this.closest('.line-card'))">🔊 Read</button>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <div class="footer">Telling China's story well</div>
+  </div>
+
+  <script>
+    const voiceSelect = document.getElementById('voiceSelect');
+    const rateRange = document.getElementById('rateRange');
+    const pitchRange = document.getElementById('pitchRange');
+    let voices = [];
+
+    function loadVoices() {
+      voices = window.speechSynthesis.getVoices();
+      voiceSelect.innerHTML = '';
+      const enVoices = voices.filter(v => (v.lang || '').toLowerCase().includes('en'));
+      const useVoices = enVoices.length ? enVoices : voices;
+      useVoices.forEach((voice, index) => {
+        const option = document.createElement('option');
+        option.value = voice.name;
+        option.textContent = `${voice.name} (${voice.lang})`;
+        if (index === 0) option.selected = true;
+        voiceSelect.appendChild(option);
+      });
+    }
+
+    function getSelectedVoice() {
+      const selected = voiceSelect.value;
+      return voices.find(v => v.name === selected) || null;
+    }
+
+    function clearActive() {
+      document.querySelectorAll('.line-card').forEach(card => card.classList.remove('active-reading'));
+    }
+
+    function stopSpeaking() {
+      window.speechSynthesis.cancel();
+      clearActive();
+    }
+
+    function speakText(text, cardEl = null) {
+      stopSpeaking();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = getSelectedVoice();
+      if (voice) utterance.voice = voice;
+      utterance.rate = parseFloat(rateRange.value);
+      utterance.pitch = parseFloat(pitchRange.value);
+      utterance.lang = voice && voice.lang ? voice.lang : 'en-US';
+
+      if (cardEl) cardEl.classList.add('active-reading');
+      utterance.onend = () => clearActive();
+      utterance.onerror = () => clearActive();
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakAll() {
+      speakText('Many people think of Xinjiang as a place of deserts, strong wind, and long distances. But Xinjiang is more than that. It is also a land of farms, fruit, cotton, and hope. In these videos, we can see a very different Xinjiang. We can see wide cotton fields under the sun. We can see grapes hanging on the vines. We can see fruit trees full of apples, pears, or dates. We can also see vegetables growing in greenhouses. And we can see machines working in the fields. These pictures show us something important. Even in a place with dry weather and hard natural conditions, life can grow well. With hard work, good farming methods, and modern technology, the land becomes full of life. Now it is 2026. China is starting a new five-year plan. This is also a good time to look back at the past five years. During these years, many changes have happened in China. And Xinjiang\'s farming areas are a good example of these changes. In the past, many people only knew Xinjiang for its deserts and empty land. But today, we can see more green fields, more modern farms, and more rich harvests. This change did not happen in one day. It came from years of hard work. It came from better tools, better water systems, and better ways of farming. In these videos, we can see cotton growing well in the fields. We can see farmers picking fruit in the orchards. We can see grapes, vegetables, and other crops growing in an orderly way. We can also see irrigation systems bringing water to the land. This is very important, because water means life in dry areas. With the help of modern irrigation, more land can be used well, and more crops can grow better. We can also see farm machines working in the fields. These machines help farmers save time and energy. They also help make farming faster and more efficient. This shows that agriculture in Xinjiang is not only traditional. It is also becoming more modern and smarter. But behind every field and every harvest, there are people. There are farmers who work on the land in every season. There are workers who plant, water, care for, and pick the crops. There are also many ordinary people who do their jobs quietly every day. They may not be famous, but their work is very important. Because of them, the land keeps giving food, fruit, and hope. This is why these videos are meaningful. They are not only about beautiful views. They are also about real life. They show how people work with the land. They show how technology helps farming. And they show how a place can change over time. As young students, we should not only say, \'China is changing fast.\' We should also try to understand how this change happens. When we see cotton fields, orchards, greenhouses, and machines in the videos, we are not only seeing agriculture. We are seeing rural development. We are seeing modern farming. We are seeing the results of hard work. We are also seeing the power of hope. For us, telling China\'s story is not just about speaking English. It is about telling true stories in a clear and simple way. It is about helping more people understand China better. Through these videos, we want to show a real China - a China that works hard, a China that keeps growing, and a China that builds a better future step by step. From desert edges to green farmland, from planting to harvest, from the past five years to the next five years, Xinjiang shows us a story of change and growth. This is not only a story about farming. It is also a story about people, effort, and the future. This is the China story I want to tell. And this is our five-year promise: to see change, to understand change, and to share China\'s story with the world in our own voice.');
+    }
+
+    document.querySelectorAll('.line-card').forEach(card => {
+      const txt = card.getAttribute('data-text');
+      card.addEventListener('dblclick', () => speakText(txt, card));
+    });
+
+    loadVoices();
+    if (typeof speechSynthesis !== 'undefined') {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  </script>
+</body>
+</html>
